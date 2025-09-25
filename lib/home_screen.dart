@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:civic/report_details_screen.dart';
+import 'package:civic/report_details_screen.dart'; // Make sure this import is correct
 
-// The Issue class remains the same
+// The data model for an issue. ReportDetailsScreen will also use this class.
 class Issue {
   final String title;
   final String status;
@@ -26,42 +26,40 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
   final List<Issue> _issues = [
     Issue(title: "Pothole on Elm Street", status: "In Review", icon: Icons.traffic_outlined, statusColor: Colors.orange),
     Issue(title: "Streetlight Outage", status: "Resolved", icon: Icons.lightbulb_outline, statusColor: Colors.green),
     Issue(title: "Graffiti on Building", status: "In Progress", icon: Icons.format_paint_outlined, statusColor: Colors.blue),
   ];
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  // --- MODIFIED FUNCTION TO HANDLE IMAGE PICKING ---
+  /// This function now handles waiting for the new issue from the details screen.
   Future<void> _pickImage(ImageSource source) async {
     final ImagePicker picker = ImagePicker();
-
-    // Launch the camera or gallery based on the source
     final XFile? imageFile = await picker.pickImage(
       source: source,
       imageQuality: 85,
     );
 
-    // Check if an image was successfully captured or selected
     if (imageFile != null && mounted) {
-      // If we got an image, navigate to the new details screen
-      Navigator.push(
+      // 1. AWAIT the result from the details screen
+      final newIssue = await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => ReportDetailsScreen(imagePath: imageFile.path),
         ),
       );
+
+      // 2. CHECK if a new issue was returned and UPDATE the list
+      if (newIssue != null && newIssue is Issue) {
+        setState(() {
+          // Add the new report to the beginning of the list to show it first
+          _issues.insert(0, newIssue);
+        });
+      }
     }
   }
 
-  // --- NEW FUNCTION TO SHOW IMAGE SOURCE OPTIONS ---
+  /// This function shows the "Take Photo" or "Choose from Gallery" options.
   void _showImageSourceActionSheet() {
     showModalBottomSheet(
       context: context,
@@ -77,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text('Take Photo', style: GoogleFonts.montserrat()),
                 onTap: () {
                   Navigator.of(context).pop();
-                  _pickImage(ImageSource.camera); // This opens the virtual scene in the emulator
+                  _pickImage(ImageSource.camera);
                 },
               ),
               ListTile(
@@ -94,7 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-  // --- END OF NEW FUNCTIONS ---
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
         automaticallyImplyLeading: false,
         title: Text("Home", style: GoogleFonts.montserrat(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 24)),
         actions: [
-          IconButton(icon: Icon(Icons.settings_outlined, color: Colors.black54, size: 26), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.settings_outlined, color: Colors.black54, size: 26), onPressed: () {}),
           const SizedBox(width: 10),
         ],
       ),
@@ -117,22 +114,6 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildReportNewIssueSection(),
           const SizedBox(height: 30),
           _buildPreviousReportsSection(),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        selectedItemColor: Colors.blue,
-        unselectedItemColor: Colors.grey[600],
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        elevation: 5,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.article_outlined), label: 'My Reports'),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications_outlined), label: 'Notifications'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
         ],
       ),
     );
@@ -162,9 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  // --- THIS IS THE KEY CHANGE ---
-                  onPressed: _showImageSourceActionSheet, // Calls the function to show options
-                  // --- END OF CHANGE ---
+                  onPressed: _showImageSourceActionSheet,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -233,5 +212,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
-
+}  //nilesh8kumar76@gmail.com

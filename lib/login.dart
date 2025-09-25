@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 // FIX 1: Import the new home screen file
 import 'package:civic/home_screen.dart';
+import 'package:civic/navigator.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -37,7 +38,7 @@ class _MainScreenState extends State<MainScreen> {
     // This now correctly navigates to your actual HomeScreen
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const MainNavigator()),
     );
   }
 
